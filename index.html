@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="ar">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>ملعبنا - أخبار وملخصات رياضية</title>
+  <style>
+    /* --- قاعدة عامة --- */
+    :root{
+      --bg:#f6f8fb;
+      --card:#ffffff;
+      --muted:#667085;
+      --accent:#ff5a1f;
+      --accent-2:#0a84ff;
+      --glass: rgba(255,255,255,0.6);
+      --text:#0b1220;
+    }
+    [data-theme="dark"]{
+      --bg:#071024;
+      --card:#081427;
+      --muted:#9bb0c8;
+      --accent:#ff8a5b;
+      --accent-2:#39a7ff;
+      --glass: rgba(255,255,255,0.02);
+      --text:#e6f0ff;
+    }
+
+    html,body{height:100%; margin:0; font-family: "Segoe UI", Roboto, "Noto Kufi Arabic", system-ui, sans-serif; background:linear-gradient(180deg,var(--bg), #e9f0fb); color:var(--text); direction:rtl;}
+    .container{max-width:1100px; margin:18px auto; padding:16px;}
+    header{display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:18px;}
+    .logo{display:flex; gap:12px; align-items:center; text-decoration:none; color:var(--text);}
+    .logo .ball{width:44px; height:44px; display:grid; place-items:center; border-radius:10px; background:linear-gradient(135deg,var(--accent),var(--accent-2)); color:#fff; font-weight:700; box-shadow:0 6px 18px rgba(10,10,10,0.12);}
+    nav ul{display:flex; gap:12px; list-style:none; padding:0; margin:0;}
+    nav a{color:var(--text); text-decoration:none; padding:8px 10px; border-radius:8px;}
+    nav a:hover{background:var(--glass);}
+
+    /* hero */
+    .hero{display:grid; grid-template-columns: 1fr 360px; gap:18px; margin-bottom:18px; align-items:start;}
+    .card{background:var(--card); border-radius:14px; padding:18px; box-shadow:0 8px 30px rgba(14,30,37,0.06); border:1px solid rgba(0,0,0,0.03);}
+    .site-title{font-size:22px; margin:0 0 6px 0;}
+    .lead{color:var(--muted); margin:0 0 14px 0;}
+    .cta{display:inline-block; padding:10px 14px; border-radius:10px; text-decoration:none; background:linear-gradient(90deg,var(--accent),var(--accent-2)); color:white; font-weight:600;}
+    .stats{display:flex; gap:12px; margin-top:12px;}
+    .stat{background:linear-gradient(180deg, rgba(255,255,255,0.4), rgba(255,255,255,0.12)); padding:10px; border-radius:10px; text-align:center; min-width:90px;}
+
+    /* articles + sidebar */
+    .grid{display:grid; grid-template-columns: 1fr 320px; gap:18px;}
+    .articles{display:grid; gap:14px;}
+    .article{display:flex; gap:12px; align-items:flex-start;}
+    .thumb{width:140px; height:86px; border-radius:10px; background:linear-gradient(135deg,#cfe8ff,#d6ffd9); display:grid; place-items:center; font-weight:700; color:#044a9a;}
+    .article h3{margin:0; font-size:16px;}
+    .article p{margin:6px 0 0 0; color:var(--muted); font-size:14px;}
+
+    aside .team{display:flex; gap:10px; align-items:center; margin-bottom:10px;}
+    .team .logo-small{width:46px; height:46px; border-radius:8px; display:grid; place-items:center; background:linear-gradient(135deg,#fff6e8,#ffe9e0); font-weight:700;}
+
+    /* footer */
+    footer{margin-top:18px; text-align:center; color:var(--muted); font-size:14px;}
+
+    /* responsive */
+    @media (max-width:880px){
+      .hero{grid-template-columns:1fr; }
+      .grid{grid-template-columns:1fr;}
+      nav ul{display:none;}
+      .mobile-nav-btn{display:inline-block;}
+    }
+    /* mobile nav button */
+    .mobile-nav-btn{display:none; border:0; background:transparent; font-size:20px; padding:6px;}
+    .hidden{display:none;}
+
+    /* small helpers */
+    .flex{display:flex; gap:10px; align-items:center;}
+    .pill{padding:6px 10px; border-radius:999px; background:rgba(10,10,10,0.04); font-weight:600; font-size:13px;}
+    .search{display:flex; gap:8px; align-items:center;}
+    input.search-in{padding:8px 10px; border-radius:10px; border:1px solid rgba(10,10,10,0.06); min-width:160px;}
+    .chip{padding:6px 8px; border-radius:8px; background:linear-gradient(90deg, rgba(10,10,10,0.03), rgba(255,255,255,0.02)); font-size:13px;}
+
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <header>
+      <a class="logo" href="#">
+        <div class="ball">ملع</div>
+        <div>
+          <div style="font-weight:700">ملعبنا</div>
+          <div style="font-size:12px;color:var(--muted)">أخبار وملخصات رياضية</div>
+        </div>
+      </a>
+
+      <div class="flex">
+        <div class="search card" style="padding:8px 10px;">
+          <input class="search-in" id="q" placeholder="دور على خبر أو فريق..." />
+          <button class="pill" onclick="doSearch()">بحث</button>
+        </div>
+
+        <nav>
+          <ul id="navList">
+            <li><a href="#">الرئيسية</a></li>
+            <li><a href="#">أخبار</a></li>
+            <li><a href="#">مباريات</a></li>
+            <li><a href="#">فرق</a></li>
+            <li><a href="#">تواصل</a></li>
+          </ul>
+        </nav>
+
+        <button class="mobile-nav-btn" id="toggleNav" aria-label="menu">☰</button>
+
+        <button class="pill" id="themeToggle" title="Toggle dark">🌙</button>
+      </div>
+    </header>
+
+    <!-- HERO -->
+    <section class="hero">
+      <div class="card">
+        <h1 class="site-title">أخبار الرياضة لليوم — ملخص سريع ⚽🏀🏆</h1>
+        <p class="lead">أهم الأخبار والملخصات، وجدول المباريات القادمة، وتحليلات قصيرة — كل دا في صفحة واحدة واضحة وسريعة.</p>
+        <a href="#latest" class="cta">شوف آخر الأخبار</a>
+
+        <div class="stats" style="margin-top:18px;">
+          <div class="stat">
+            <div style="font-size:18px;font-weight:700">3</div>
+            <div style="font-size:12px;color:var(--muted)">مباريات اليوم</div>
+          </div>
+          <div class="stat">
+            <div style="font-size:18px;font-weight:700">12</div>
+            <div style="font-size:12px;color:var(--muted)">مقال جديد</div>
+          </div>
+          <div class="stat">
+            <div style="font-size:18px;font-weight:700">5</div>
+            <div style="font-size:12px;color:var(--muted)">تحليلات مختصرة</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- sidebar صغير -->
+      <aside>
+        <div class="card">
+          <h3 style="margin-top:0">أقرب مباريات</h3>
+          <div style="display:flex;flex-direction:column; gap:10px; margin-top:8px;">
+            <div class="pill">النهاردة — الأهلي vs الزمالك · 20:00</div>
+            <div class="pill">غداً — ليفربول vs مانشستر · 22:30</div>
+            <div class="pill">بعد بكرة — ريال مدريد vs برشلونة · 19:45</div>
+          </div>
+
+          <hr style="margin:12px 0;border:0;border-top:1px solid rgba(0,0,0,0.06)" />
+
+          <h4 style="margin:0 0 8px 0">فرق مميزة</h4>
+          <div>
+            <div class="team"><div class="logo-small">أه</div><div>الأهلي <div style="color:var(--muted);font-size:13px">بطل الدوري</div></div></div>
+            <div class="team"><div class="logo-small">زك</div><div>الزمالك <div style="color:var(--muted);font-size:13px">منافس قوي</div></div></div>
+            <div class="team"><div class="logo-small">ري</div><div>ريال مدريد <div style="color:var(--muted);font-size:13px">أوروبياً</div></div></div>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <!-- محتوى رئيسي: مقالات + sidebar تفاصيل -->
+    <section class="grid">
+      <main>
+        <div id="latest" class="card articles">
+          <h2 style="margin-top:0">آخر المقالات</h2>
+
+          <!-- مثال مقالات -->
+          <article class="article">
+            <div class="thumb">ملخص</div>
+            <div>
+              <h3>ملخص مباراة الأهلي والزمالك — نهائي مثير</h3>
+              <p>لمحة عن أهم أحداث المباراة، الأهداف واللحظات الفارقة وتحليل سريع من الملعب.</p>
+            </div>
+          </article>
+
+          <article class="article">
+            <div class="thumb">تحليل</div>
+            <div>
+              <h3>تحليل تكتيكي: كيف هزم خط وسط الفريق الخصم؟</h3>
+              <p>نظرة فنية بسيطة لفهم تغييرات المدرب وتأثيرها على النتيجة.</p>
+            </div>
+          </article>
+
+          <article class="article">
+            <div class="thumb">ملعب</div>
+            <div>
+              <h3>5 نجوم: أبرز اللاعبين اليوم</h3>
+              <p>قائمة سريعة بأداء اللاعبين الذين صنعوا الفارق في المباريات الأخيرة.</p>
+            </div>
+          </article>
+
+          <div style="text-align:center; margin-top:8px;">
+            <button class="pill" onclick="loadMore()">عرض المزيد</button>
+          </div>
+        </div>
+
+        <!-- اضافة قسم تفاعلي خفيف -->
+        <div class="card" style="margin-top:12px;">
+          <h3 style="margin-top:0">اختبار سريع</h3>
+          <p style="color:var(--muted)">مين تتوقع يكسب ماتش الغد؟ اختار وإضغط عرض النتيجة (نموذج تفاعلي بسيط)</p>
+          <div style="margin-top:8px;">
+            <select id="pick">
+              <option value="أهلي">الأهلي</option>
+              <option value="زمالك">الزمالك</option>
+              <option value="تعادل">تعادل</option>
+            </select>
+            <button class="pill" onclick="showPick()">اظهر التوقع</button>
+            <div id="pickRes" style="margin-top:8px;color:var(--accent-2);font-weight:700"></div>
+          </div>
+        </div>
+      </main>
+
+      <aside>
+        <div class="card">
+          <h3 style="margin-top:0">ترتيب سريع</h3>
+          <ol style="margin:8px 0 0 0; padding-left:16px; color:var(--muted)">
+            <li>الأهلي — 62 نقطة</li>
+            <li>الزمالك — 58 نقطة</li>
+            <li>سموحة — 46 نقطة</li>
+            <li>إنبي — 41 نقطة</li>
+          </ol>
+
+          <hr style="margin:12px 0;border:0;border-top:1px solid rgba(0,0,0,0.06)" />
+
+          <h4 style="margin:0 0 8px 0">أخبار عاجلة</h4>
+          <div style="display:flex;flex-direction:column; gap:8px;">
+            <div class="chip">إصابة لاعب رئيسي قبل المباراة</div>
+            <div class="chip">تأكيد موعد سحب قرعة البطولة الجديدة</div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:12px;">
+          <h3 style="margin-top:0">اشترك في النشرة</h3>
+          <p style="color:var(--muted);margin-bottom:8px">خد آخر الأخبار كل يوم في الإيميل</p>
+          <input placeholder="ايميلك" style="padding:10px;border-radius:10px;border:1px solid rgba(0,0,0,0.06);width:100%;box-sizing:border-box" id="email" />
+          <button class="pill" style="width:100%; margin-top:8px;" onclick="subscribe()">اشترك</button>
+          <div id="subRes" style="margin-top:8px;color:green;font-weight:700"></div>
+        </div>
+      </aside>
+    </section>
+
+    <footer>
+      <div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+        <div>
+          <strong>ملعبنا</strong>
+          <div style="color:var(--muted);font-size:13px">حقوق النشر © <span id="yr"></span> — كل الحقوق محفوظة</div>
+        </div>
+        <div style="color:var(--muted);font-size:13px">صُنع بسرعة ❤ — نسخة تجريبية</div>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    // init year
+    document.getElementById('yr').textContent = new Date().getFullYear();
+
+    // mobile nav toggle
+    const navList = document.getElementById('navList');
+    const toggleNav = document.getElementById('toggleNav');
+    toggleNav.addEventListener('click', () => {
+      if(navList.style.display === 'flex') navList.style.display = 'none';
+      else navList.style.display = 'flex';
+    });
+
+    // theme toggle (dark/light)
+    const themeToggle = document.getElementById('themeToggle');
+    const root = document.documentElement;
+    // keep preference in localStorage
+    const saved = localStorage.getItem('site-theme');
+    if(saved) root.setAttribute('data-theme', saved);
+    themeToggle.addEventListener('click', () => {
+      const cur = root.getAttribute('data-theme');
+      if(cur === 'dark') {
+        root.removeAttribute('data-theme');
+        localStorage.removeItem('site-theme');
+      } else {
+        root.setAttribute('data-theme', 'dark');
+        localStorage.setItem('site-theme','dark');
+      }
+    });
+
+    // search basic
+    function doSearch(){
+      const q = document.getElementById('q').value.trim();
+      if(!q) return alert('اكتب اللي بتدور عليه.');
+      alert('بدور على: ' + q + '\n(ده مثال بسيط — ممكن تربطها ببحث حقيقي)');
+    }
+
+    // load more (مثال ديناميكي بسيط)
+    function loadMore(){
+      const container = document.querySelector('.articles');
+      const a = document.createElement('article');
+      a.className = 'article';
+      a.innerHTML = '<div class="thumb">مقال</div><div><h3>مقال إضافي — تحليل تكتيكي</h3><p style="color:var(--muted)">مقال افتراضي اتضاف علشان توّسع الصفحة.</p></div>';
+      container.appendChild(a);
+    }
+
+    // pick
+    function showPick(){
+      const val = document.getElementById('pick').value;
+      document.getElementById('pickRes').textContent = 'توقعك: ' + val + ' ✔️';
+    }
+
+    // subscribe (محاكاة)
+    function subscribe(){
+      const email = document.getElementById('email').value.trim();
+      const res = document.getElementById('subRes');
+      if(!email.includes('@')) { res.style.color = 'crimson'; res.textContent = 'ايميل مش صحيح'; return; }
+      res.style.color = 'green';
+      res.textContent = 'شكراً! هنبعت لك الاخبار على ' + email;
+      // لاحقاً ممكن تخليها تبعت لباك اند أو لخدمة بريدية
+    }
+  </script>
+</body>
+</html>
